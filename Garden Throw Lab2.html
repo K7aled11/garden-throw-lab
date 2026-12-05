@@ -32,6 +32,9 @@ select{width:100%;margin-top:4px}
 .row{display:flex;gap:8px;margin-top:12px}
 button{flex:1;cursor:pointer;background:var(--accent);color:#06241a;border:0;font-weight:700}
 button.alt{background:#0c131b;color:var(--text);border:1px solid var(--line);font-weight:500}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
 .chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:13px}
 dt{color:var(--muted)}
@@ -52,7 +55,7 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 </header>
 <main>
  <div id="view">
-  <div class="hud"><div id="phase">Swing</div><div style="color:var(--muted);margin-top:2px">drag to rotate · wheel to zoom</div></div>
+  <div class="hud"><div id="phase">Swing</div><div style="color:var(--muted);margin-top:2px">Drag to orbit · wheel to zoom · Space to throw</div></div>
   <div class="badge" id="badge"></div>
   <div class="fbd" id="fbdPanel" style="display:none"><b>Free-body diagram (live)</b><div id="fbdRows"></div><div id="fbdEq" style="margin-top:4px;color:#9fb3c8"></div></div>
  </div>
@@ -796,17 +799,25 @@ function updateFbd(b,psi,swinging,sliding,vel){
 function traj(v,al,h0,k){
   const g=+$('g').value,ca=Math.cos(al),sa=Math.sin(al),h=0.002;
   const acc=(vx,vy)=>{const s=Math.hypot(vx,vy);return [-k*s*vx,-g-k*s*vy];};
-  let x=0,y=h0,vx=v*ca,vy=v*sa,n=0;
-  const pts=[{x,y}];
+  let x=0,y=h0,vx=v*ca,vy=v*sa,n=0,tf=0;
+  const pts=[{x,y,t:0,vx,vy}];
   while(y>0&&n<300000){
+    const x0=x,y0=y,vx0=vx,vy0=vy;
     const a1=acc(vx,vy),a2=acc(vx+h/2*a1[0],vy+h/2*a1[1]),a3=acc(vx+h/2*a2[0],vy+h/2*a2[1]),a4=acc(vx+h*a3[0],vy+h*a3[1]);
     const v2x=vx+h/2*a1[0],v2y=vy+h/2*a1[1],v3x=vx+h/2*a2[0],v3y=vy+h/2*a2[1],v4x=vx+h*a3[0],v4y=vy+h*a3[1];
     x+=h/6*(vx+2*v2x+2*v3x+v4x);y+=h/6*(vy+2*v2y+2*v3y+v4y);
     vx+=h/6*(a1[0]+2*a2[0]+2*a3[0]+a4[0]);vy+=h/6*(a1[1]+2*a2[1]+2*a3[1]+a4[1]);
-    n++;if(n%5===0)pts.push({x,y});
+    n++;tf=n*h;
+    if(y<=0){
+      const f=y0/(y0-y);
+      x=x0+(x-x0)*f;vx=vx0+(vx-vx0)*f;vy=vy0+(vy-vy0)*f;y=0;tf=(n-1+f)*h;
+      pts.push({x,y,t:tf,vx,vy});
+      break;
+    }
+    if(n%5===0)pts.push({x,y,t:tf,vx,vy});
   }
-  pts.push({x,y:0});
-  return {pts,tf:n*h,land:x,vx};
+  if(pts[pts.length-1].t<tf)pts.push({x,y:0,t:tf,vx,vy});
+  return {pts,tf,land:x,vx};
 }
 function slideOf(vx,mu,g){return mu>0?vx*vx/(2*mu*g):0;}
 function solve(){
@@ -832,7 +843,12 @@ function solve(){
 function ballAt(P,tm){
   if(tm<P.T){const psi=P.psiS+P.w*tm;return {x:RL*Math.cos(psi),y:HS+RL*Math.sin(psi),i:0,ph:0};}
   const ft=tm-P.T;
-  if(ft<P.tf){const i=Math.min(Math.floor(ft/DT),P.pts.length-1),p=P.pts[i];return {x:P.x0+p.x,y:Math.max(p.y,BR),i,ph:1};}
+  if(ft<P.tf){
+    let lo=0,hi=P.pts.length-1;
+    while(lo+1<hi){const mid=(lo+hi)>>1;if(P.pts[mid].t<=ft)lo=mid;else hi=mid;}
+    const a=P.pts[lo],b=P.pts[hi],u=(ft-a.t)/Math.max(b.t-a.t,1e-9);
+    return {x:P.x0+a.x+(b.x-a.x)*u,y:Math.max(a.y+(b.y-a.y)*u,BR),vx:a.vx+(b.vx-a.vx)*u,vy:a.vy+(b.vy-a.vy)*u,i:lo+u,ph:1};
+  }
   const s=Math.min(ft-P.tf,P.tSlide);
   return {x:P.land+P.u0*s-0.5*P.mu*P.g*s*s,y:BR,i:P.pts.length-1,ph:2};
 }
@@ -915,7 +931,7 @@ function frame(ts){
   const show=$('showF').checked;
   let vel;
   if(b.ph===0){vel=new THREE.Vector3(-P.v*Math.sin(psi),P.v*Math.cos(psi),0);}
-  else if(b.ph===1){const j=Math.min(b.i,P.pts.length-2);vel=new THREE.Vector3((P.pts[j+1].x-P.pts[j].x)/DT,(P.pts[j+1].y-P.pts[j].y)/DT,0);}
+  else if(b.ph===1){vel=new THREE.Vector3(b.vx,b.vy,0);}
   else{const s=Math.max(0,t-P.T-P.tf);vel=new THREE.Vector3(Math.max(0,P.u0-P.mu*P.g*s),0,0);}
   vec(aV,vel,vel.length()*0.18,ball.position,show);
   vec(aW,new THREE.Vector3(0,-1,0),1.2,ball.position,show&&playing&&!fbd);
@@ -949,10 +965,15 @@ function frame(ts){
   $(id).addEventListener('change',()=>{labels();fire();});
 });
 $('fbdBtn').addEventListener('click',()=>setFbd(!fbd));
-$('fire').addEventListener('click',()=>{
+function throwBall(){
   attempts++;fire();
   if(P.ok&&P.miss<=1)hits++;
   $('s-score').textContent=hits+' / '+attempts;
+}
+$('fire').addEventListener('click',throwBall);
+window.addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.repeat||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;
+  e.preventDefault();throwBall();
 });
 $('rnd').addEventListener('click',()=>{
   $('tx').value=(Math.round((6+Math.random()*16)*2)/2).toFixed(1);
