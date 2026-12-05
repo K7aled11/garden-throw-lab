@@ -8,7 +8,7 @@ Start here: [open `index.html`](index.html). Download or clone the repository, t
 
 The original project file is also kept as [`Garden Throw Lab2.html`](Garden%20Throw%20Lab2.html).
 
-> A hosted, click-to-play web link is not enabled yet. GitHub Pages would make this game publicly reachable even while the source repository stays private. Ask the repository owner before enabling public hosting.
+> There is no hosted demo. The repository and game stay private; run `index.html` locally.
 
 ## How to play
 
@@ -30,6 +30,8 @@ The model is an educational approximation: it treats the ball as a point mass in
 **Garden Throw Lab** معمل فيزياء ثلاثي الأبعاد: ذراع روبوت يلفّ ويطلق كرة تنس باتجاه هدف في حديقة.
 
 للتشغيل على جهازك، نزّل المشروع أو اعمل له clone وافتح [`index.html`](index.html) في متصفح حديث. مش محتاج خطوات build، لكن محتاج إنترنت لتحميل مكتبة Three.js. زر **Throw** أو مفتاح **Space** يطلق الكرة. تقدر تغيّر المسافة وزاوية الإطلاق والجاذبية ومقاومة الهواء واحتكاك الأرض، وتشوف المسار والقوى والنتائج.
+
+مفيش نسخة أونلاين منشورة؛ المشروع واللعبة يفضلوا خاصين، والتشغيل محلي من `index.html`.
 
 الحسابات نموذج تعليمي مبسّط لحركة الذراع ومقذوف مع مقاومة هواء تربيعية واحتكاك بعد الهبوط؛ تفاصيل الحديقة والروبوت شكلية ولا تدخل في حساب المسار.
 
