@@ -2,13 +2,15 @@
 
 **A small 3D physics lab:** a robot swings a tennis ball and tries to land it on a target in a garden.
 
+## Play online
+
+**[Open Garden Throw Lab](https://k7aled11.github.io/garden-throw-lab/)** — the game runs directly in your browser.
+
 ## Run the project
 
 Start here: [open `index.html`](index.html). Download or clone the repository, then open `index.html` in a modern browser. No build step is needed. An internet connection is required to load Three.js from jsDelivr.
 
 The original project file is also kept as [`Garden Throw Lab2.html`](Garden%20Throw%20Lab2.html).
-
-> There is no hosted demo. The repository and game stay private; run `index.html` locally.
 
 ## How to play
 
@@ -31,7 +33,7 @@ The model is an educational approximation: it treats the ball as a point mass in
 
 للتشغيل على جهازك، نزّل المشروع أو اعمل له clone وافتح [`index.html`](index.html) في متصفح حديث. مش محتاج خطوات build، لكن محتاج إنترنت لتحميل مكتبة Three.js. زر **Throw** أو مفتاح **Space** يطلق الكرة. تقدر تغيّر المسافة وزاوية الإطلاق والجاذبية ومقاومة الهواء واحتكاك الأرض، وتشوف المسار والقوى والنتائج.
 
-مفيش نسخة أونلاين منشورة؛ المشروع واللعبة يفضلوا خاصين، والتشغيل محلي من `index.html`.
+تقدر [تشغّل اللعبة أونلاين من هنا](https://k7aled11.github.io/garden-throw-lab/)، أو تشغّلها محليًا من `index.html`.
 
 الحسابات نموذج تعليمي مبسّط لحركة الذراع ومقذوف مع مقاومة هواء تربيعية واحتكاك بعد الهبوط؛ تفاصيل الحديقة والروبوت شكلية ولا تدخل في حساب المسار.
 
